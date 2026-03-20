@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Transaction Analyzer</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background:#f5f5f5; }
+    textarea { width:100%; height:200px; }
+    button { padding:10px 20px; margin-top:10px; }
+    table { border-collapse: collapse; margin-top:20px; width:100%; background:#fff;}
+    th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+    th { background:#eee; }
+  </style>
+</head>
+<body>
+
+<h2>📊 Transaction Analyzer</h2>
+
+<textarea id="data" placeholder="Paste history here..."></textarea><br>
+<button onclick="analyze()">Analyze</button>
+
+<h3>Summary</h3>
+<div id="summary"></div>
+
+<h3>Deposit Users</h3>
+<table id="depTable"></table>
+
+<h3>Withdrawal Users</h3>
+<table id="witTable"></table>
+
+<script>
+function analyze() {
+  let lines = document.getElementById("data").value.split("\n");
+
+  let depTotal=0, witTotal=0, depCount=0, witCount=0;
+  let depUsers={}, witUsers={};
+
+  lines.forEach(line=>{
+    if(line.includes("deposite amount")){
+      let amt=parseFloat(line.match(/amount: ([0-9.]+)/)[1]);
+      let user=line.match(/to: (\w+)/)[1];
+
+      depTotal+=amt; depCount++;
+      if(!depUsers[user]) depUsers[user]={amt:0,cnt:0};
+      depUsers[user].amt+=amt; depUsers[user].cnt++;
+
+    } else if(line.includes("withdrawal amount")){
+      let amt=parseFloat(line.match(/amount: ([0-9.]+)/)[1]);
+      let user=line.match(/from: (\w+)/)[1];
+
+      witTotal+=amt; witCount++;
+      if(!witUsers[user]) witUsers[user]={amt:0,cnt:0};
+      witUsers[user].amt+=amt; witUsers[user].cnt++;
+    }
+  });
+
+  document.getElementById("summary").innerHTML = `
+    Deposit: ${depTotal} (${depCount} times)<br>
+    Withdrawal: ${witTotal} (${witCount} times)
+  `;
+
+  // Deposit table
+  let depHTML = "<tr><th>User</th><th>Amount</th><th>Count</th></tr>";
+  for(let u in depUsers){
+    depHTML += `<tr><td>${u}</td><td>${depUsers[u].amt}</td><td>${depUsers[u].cnt}</td></tr>`;
+  }
+  document.getElementById("depTable").innerHTML = depHTML;
+
+  // Withdrawal table
+  let witHTML = "<tr><th>User</th><th>Amount</th><th>Count</th></tr>";
+  for(let u in witUsers){
+    witHTML += `<tr><td>${u}</td><td>${witUsers[u].amt}</td><td>${witUsers[u].cnt}</td></tr>`;
+  }
+  document.getElementById("witTable").innerHTML = witHTML;
+}
+</script>
+
+</body>
+</html>
